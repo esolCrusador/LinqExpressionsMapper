@@ -1,0 +1,20 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+
+# Rider / VS
+.idea/
+.vs/
+*.user
+*.suo
+
+# Test / coverage results
+TestResults/
+coverage*.xml
+*.trx
+
+# OS
+Thumbs.db
+Desktop.ini

@@ -9,11 +9,11 @@ namespace LinqExpressionsMapper.Extensions.LinqExpression.Rebinders
     internal class MemberInitRebinder<TSource, TResult, TSourceMember, TMember>
         :InitRebinder<TSource, TResult>
     {
-        private readonly Expression<Func<TSource, TSourceMember>> _sourceMember;
+        private readonly Expression<Func<TSource, TSourceMember>>? _sourceMember;
         private readonly Expression<Func<TResult, TMember>> _member;
         private readonly Expression<Func<TSourceMember, TMember>> _initialization;
 
-        public MemberInitRebinder(Expression<Func<TSource, TSourceMember>> sourceMember,
+        public MemberInitRebinder(Expression<Func<TSource, TSourceMember>>? sourceMember,
                                  Expression<Func<TResult, TMember>> member,
                                  Expression<Func<TSourceMember, TMember>> initialization)
             : base()

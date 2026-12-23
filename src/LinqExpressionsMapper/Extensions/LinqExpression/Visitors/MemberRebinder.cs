@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 
 namespace LinqExpressionsMapper.Extensions.LinqExpression.Visitors
 {
@@ -13,7 +13,7 @@ namespace LinqExpressionsMapper.Extensions.LinqExpression.Visitors
             _member = member;
         }
 
-        public override Expression Visit(Expression node)
+        public override Expression Visit(Expression? node)
         {
             if (node == _parameter)
             {

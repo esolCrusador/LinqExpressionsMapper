@@ -110,6 +110,6 @@ namespace LinqExpressionsMapper
 
     internal class EnumerableFactory<TDest>
     {
-        public Func<IEnumerable<TDest>> Create { get; set; }
+        public Func<IEnumerable<TDest>> Create { get; set; } = null!;
     }
 }

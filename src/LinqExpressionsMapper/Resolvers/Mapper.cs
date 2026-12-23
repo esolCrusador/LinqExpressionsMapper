@@ -70,7 +70,7 @@ namespace LinqExpressionsMapper
         }
 
         /// <summary>
-        /// Registers all Properties Mappings & Projection Expressions factory methods of instnce.
+        /// Registers all Properties Mappings &amp; Projection Expressions factory methods of instance.
         /// </summary>
         /// <param name="mapper">Multiply Mapping factories container.</param>
         public static void RegisterAll(IMultipleMappings mapper)

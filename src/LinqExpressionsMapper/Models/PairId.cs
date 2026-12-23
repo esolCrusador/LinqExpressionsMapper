@@ -17,7 +17,7 @@ namespace LinqExpressionsMapper.Models
 
         #region IEqualityComparer<PairId<TSourceId, TDestId>> members
 
-        public bool Equals(PairIdBase x, PairIdBase y)
+        public bool Equals(PairIdBase? x, PairIdBase? y)
         {
             if (ReferenceEquals(x, y)) return true;
             if (ReferenceEquals(x, null)) return false;
@@ -26,7 +26,7 @@ namespace LinqExpressionsMapper.Models
             return x.SourceId == y.SourceId && x.DestId == y.DestId;
         }
 
-        public int GetHashCode(PairIdBase obj)
+        public int GetHashCode(PairIdBase? obj)
         {
             unchecked
             {
@@ -36,7 +36,7 @@ namespace LinqExpressionsMapper.Models
 
         #endregion
 
-        public bool Equals(PairIdBase other)
+        public bool Equals(PairIdBase? other)
         {
             return Equals(this, other);
         }
@@ -46,7 +46,7 @@ namespace LinqExpressionsMapper.Models
             return GetHashCode(this);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (obj == null)
             {
@@ -68,7 +68,7 @@ namespace LinqExpressionsMapper.Models
 
     internal class PairId : PairIdBase
     {
-        private string _name;
+        private string _name = string.Empty;
 
         private PairId(Type sourceId, Type destId) : base(sourceId, destId)
         {

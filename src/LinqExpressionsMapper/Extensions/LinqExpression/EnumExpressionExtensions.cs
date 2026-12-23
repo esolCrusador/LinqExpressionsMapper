@@ -21,7 +21,7 @@ namespace System.Linq.Expressions
         /// <param name="zeroEnumString">String for 0 enum value.</param>
         /// <param name="delimiter">Delimiter for [Flags] enum.</param>
         /// <returns></returns>
-        public static Expression<Func<TEnum, string>> GetEnumToStringExpression<TEnum>(Func<Enum, string> toString, string nullEnumString = null, string zeroEnumString = "", string delimiter = ", ")
+        public static Expression<Func<TEnum, string>> GetEnumToStringExpression<TEnum>(Func<Enum, string> toString, string? nullEnumString = null, string zeroEnumString = "", string delimiter = ", ")
         {
             Type enumType = typeof (TEnum);
 

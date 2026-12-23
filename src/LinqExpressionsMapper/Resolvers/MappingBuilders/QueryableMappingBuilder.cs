@@ -186,6 +186,6 @@ namespace LinqExpressionsMapper.Resolvers.MappingBuilders
 
     internal class QueryableFactory<TDest>
     {
-       public Func<IQueryable<TDest>> Create { get; set; }
+       public Func<IQueryable<TDest>> Create { get; set; } = null!;
     }
 }
