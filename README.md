@@ -298,7 +298,7 @@ Requirements: a .NET SDK that can target all four TFMs (`global.json` pins
 when present — needed for the `net11.0` asset).
 
 ```bash
-git clone --recurse-submodules https://github.com/esolCrusador/LinqExpressionsMapper.git
+git clone https://github.com/esolCrusador/LinqExpressionsMapper.git
 cd LinqExpressionsMapper
 dotnet build LinqExpressionsMapper.slnx
 dotnet test LinqExpressionsMapper.slnx            # xUnit + Shouldly, Fast tier, no Docker

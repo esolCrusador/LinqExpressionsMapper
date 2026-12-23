@@ -76,9 +76,11 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -o
   `publish.yml`, scope "Push new packages and package versions", glob
   `LinqExpressionsMapper`) — 4.1.2 published successfully through it on
   2026-12-23.
-- The Samples repo consumes this repo as a **git submodule** and references
-  the project directly. Land lib changes first (commit + push), then bump
-  the pointer there — never the reverse.
+- The Samples repo consumes this repo as the **published NuGet package**
+  (pinned `PackageReference` per sample csproj; submodule scheme retired
+  with 4.2.1). Land lib changes first, publish (tag → Trusted Publishing →
+  nuget.org listing), then bump the pinned versions there — never reference
+  an unpublished build, and never the reverse order.
 
 ## Conventions
 
