@@ -1,0 +1,74 @@
+# AGENTS.md — LinqExpressionsMapper (lib)
+
+LINQ extensions library for EF/other ORMs. Define a projection once as
+`ISelectExpression<TSource, TDest>` (or a properties mapper), register it
+with the static `Mapper` cache, reuse via `Project().To<T>()` /
+`Mapper.From(...).To<T>()`.
+
+## Build / test / pack
+
+```bash
+dotnet build LinqExpressionsMapper.slnx                 # all TFMs: netstandard2.0;net8.0;net10.0;net11.0
+dotnet test LinqExpressionsMapper.slnx --filter "Category=Fast"
+dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -o artifacts/pack
+```
+
+- `global.json` pins SDK `10.0.100` with `rollForward: latestMajor` — a
+  machine/CI with only .NET 11 SDK builds everything; with only .NET 10 the
+  `net11.0` asset fails. CI installs both 10.x and 11.x
+  (`actions/setup-dotnet@v4`; do **not** add `include-prerelease` — that input
+  doesn't exist on v4 and only adds annotations; `11.0.x` resolves anyway).
+- Solution is `LinqExpressionsMapper.slnx` at the repo root; projects live
+  under `src/LinqExpressionsMapper` and `src/LinqExpressionsMapper.Test`.
+
+## Hard-won lessons (read before changing things)
+
+- **Strong-naming is intentional.** `SignAssembly` + `esolCrusador.snk` is
+  kept from 3.x so consumers bound to the strong-named 3.5.1 keep working.
+  Don't drop it casually.
+- **T4 outputs are checked in.** `Resolvers/SelectsResolver/SelectResolvers.cs`
+  and `Cultures/Culture.cs` are generated from `.tt` templates. Edit the
+  template if you must change them; the outputs must compile as-is
+  (SDK globbing) — don't regenerate with VS-era tooling.
+- **Nullable:** `Directory.Build.props` enables nullable and suppresses the
+  legacy diagnostic families (CS1591, CS1712, CS8600–CS8625) with a comment.
+  New/changed public signatures must be annotated correctly; don't widen
+  the NoWarn list.
+- **No runtime dependencies** in the package — by design. `Microsoft.SourceLink.GitHub`
+  is build-only (`PrivateAssets=All`). Current pin is `11.0.101`:
+  8.0.0/10.0.x trigger NU1902 (GHSA-23fw-v26w-5fgq in `Microsoft.Build.Tasks.Git`).
+  `SuppressTfmSupportBuildWarnings` is set because SourceLink 11's transitive
+  `System.IO.Hashing` warns about net8.0 build support.
+- **`Mapper` cache is process-global.** Registration overwrites per
+  `(TSource, TDest)` pair. Tests must use a **distinct destination type per
+  test** (xUnit runs classes in parallel).
+- **Caching semantics** (verified in `SelectResolvers.cs`): plain
+  `ISelectExpression` caches the built tree (factory runs once); dynamic
+  re-invokes the factory every resolution; parameterized caches per
+  parameter value; unregistered pairs fall back to `TDest` as its own
+  container via `Activator` (dest must be public with a public ctor), else
+  `NotSupportedException`.
+- **Bug-fix behavior to preserve** (v4.1.2, found by tests): the
+  `IEnumerable<KeyValuePair<...>>` `Sort` overload starts with `OrderBy`
+  (continueSort=false) and flips to `ThenBy`; flags enums render members
+  in **alphabetical order of folded names** and strip the leading
+  delimiter with `Substring(startIndex)` — not `Substring(start, int.MaxValue)`.
+- **Versioning:** csproj `Version` is `4.1.2`; `publish.yml` (tag `v*`)
+  overrides it from the tag. The owner explicitly avoided `.0` releases —
+  don't propose `x.0.0`. **Never push a tag or publish without the owner's
+  explicit go-ahead.** Trusted Publishing policy on nuget.org (owner
+  `esolCrusador`, repo `LinqExpressionsMapper`, workflow `publish.yml`,
+  scope "Push new packages and package versions", glob `LinqExpressionsMapper`)
+  must be configured by the owner before the first tagged publish.
+- The Samples repo consumes this repo as a **git submodule** and references
+  the project directly. Land lib changes first (commit + push), then bump
+  the pointer there — never the reverse.
+
+## Conventions
+
+- xUnit + Shouldly tests, all Fast tier (in-memory LINQ; one EF Core SQLite
+  class proves provider translation). No Docker in this repo.
+- Docs: root `README.md` is the package README (embedded via
+  `PackageReadmeFile`) — keep snippets compiling; `docs/migration-*.md`
+  for major-version consumer notes.
+- Author identity everywhere: **Boris Sotsky (esolCrusador)**, Apache-2.0.
