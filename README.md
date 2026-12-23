@@ -1,161 +1,295 @@
 # LinqExpressionsMapper
-**LinqExpressionsMapper** is LINQ extensions library for EntityFramework and other .NET LINQ ORMs.
-Here is sample project [LinqExpressionsMapper.Samples](https://github.com/esolCrusador/LinqExpressionsMapper.Samples)
-You can find more info in [wiki](https://github.com/esolCrusador/LinqExpressionsMapper/wiki).
-Project is available on [nuget.org](https://www.nuget.org/packages/LinqExpressionsMapper).
 
-## Inerfaces
-1. **Projection Expression Factory** 
-<br/>
-`ISelectExpression<TSource, TDest>`
-<br/>
- — Class implementing this interface implements `Expression<Func<TSource, TDest>> GetExpression()` method and in fact is factory of projection expression. If this method is used via _Mapper_ Class its result executed only _once_ because it is cached.
-`IDynamicSelectExpression<TSource, TDest>`
-<br/>
- — Class implementing this interface also implements `Expression<Func<TSource, TDest>> GetExpression()`. If this method is used via _Mapper_ Class than only _Factory_ _Delegate_ is cached.
-<br/>
-`ISelectExpression<TSource, TDest, TParam>`
-<br/>
- — Class implementing this interface implements `Expression<Func<TSource, TDest>> GetExpression(TParam param)` method and in fact is factory of projection expression. If this method is used via _Mapper_ Class than _Factory_ _Delegate_ is cached. And this Expression can be received from _Mapper_ via `WithParam(param)` methods.
-2. **Properties Mapping Delegate**
-`IPropertiesMapper<TSource, TDest>`
- — Class implementing this interface implements `void MapProperties(TSource source, TDest dest)` method. If this method is used via _Mapper_ Class than mapping _Delegate_ is cached.
+**LINQ extensions library for Entity Framework and other .NET LINQ ORMs.**
 
-## Mapper _Cache_ API
+Define each projection (or in-memory property mapping) **once**, register it with
+`Mapper`, and reuse it everywhere through a small fluent cache API:
+`queryable.Project().To<TModel>()` for translatable `IQueryable` projections and
+`Mapper.From(source).To<TModel>()` / `enumerable.Map().To<TModel>()` for objects
+already in memory. Projections can be composed — nested members, inheritance,
+filtered collections, placeholders resolved with `ApplyExpressions()` — without
+duplicating `Select` lambdas across controllers, services and tests.
 
-1. **Mapper.Register()** 
-<br/>
-`Mapper.Register(/*IPropertiesMapper<TSource, TDest>*/mapper);` or `Mapper.Register(/*ISelectExpression<TSource, TDest>*/mapper);` or `Mapper.Register(/*IDynamicSelectExpression<TSource, TDest>*/mapper);`
-<br/>
- — Registers PropertiesMapper or SelectExpression in _Cache_, registered Mapping Delegates and Projection Expression Factories can be used later.
-2. **Mapper.RegisterAll()**
-<br/>
-`Mapper.RegisterAll(/*IMultipleMappings*/mapper);`
-<br/>
- — Registers all implemented by _mapper_ _Type_ `IPropertiesMapper<TSource,TDest>`,<br/> `ISelectExpression<TSource, TSelect>`, ... interfaces in _Cache_.
-3. **Mapper...GetExpression()**
-<br/>
-`var expr = Mapper.From<TSource>().To<TDest>().Using<TMapper>().GetExpression();` or
-<br/>
-`Expression<Func<TSrc, TDest>> e = Mapper.From<TSrc>().To<TDest>().Using<TSelect>();`
-<br/> 
- — Gets Expression from _Cache_ or receives _Expression_ _Factory_ from _TSelect_ instance. _TSelect_ should implement `ISelectExpression<TSource, TDest>`.
-<br/>
-`var expr = Mapper.From<TSource>().To<TDest>().GetExpression();` or 
-<br/>
-`Expression<Func<TSource, TDest>> expr = Mapper.From<TSource>().To<TDest>();`
-<br/>
- — Gets Expression from _Cache_ or tries to receive _Expression_ _Factory_ from _TDest_ instance (if `ISelectExpression<TSource, TDest>` is implemented).
-4. **Mapper...Map()**
-<br/>
-`var dest = Mapper.From<TSource>(source).To<TDest>().Using<TMapper>().Map();` or
-<br/>
-`TDest dest = Mapper.From<TSource>(source).To<TDest>().Using<TMapper>();` or
-<br/>
-`Mapper.From<TSource>(source).To<TDest>(dest).Using<TMapper>().Map();`
-<br/> 
- — Maps source to dest. Gets mapping Delegate from _Cache_ or receives it _Delegate_ from _TMapper_ instance. _TMapper_ should implement `IPropertiesMapper<TSource, TDest>`.
-<br/>
-`var dest = Mapper.From<TSource>(source).To<TDest>().Map();` or
-<br/>
-`TDest dest = Mapper.From<TSource>(source).To<TDest>();` or
-<br/>
-`Mapper.From<TSource>(source).To<TDest>(dest).Map();`
-<br/>
- — Maps source to dest. Gets mapping Delegate from _Cache_ or tries to receive it from _TSource_ or _TDest_ instance (if `IPropertiesMapper<TSource, TDest>` is implemented).
-5. **Enumerable.Map().To()**
-<br/>
-`IEnumerable<TDest> result = enumerable.Map().To<TDest>(m=>m.Using<TMapper>());`
-<br/>
- — Maps IEnumerable of sources to IEnumerables of destanations. Gets mapping Delegate from _Cache_ or receives it from _TMapper_ instance. _TMapper_ should implement `IPropertiesMapper<TSource, TDest>`.
-<br/>
-`IEnumerable<TDest> result = enumerable.Map().To<TDest>();`
-<br/>
- — Maps IEnumerable of sources to IEnumerables of destanations. Gets mapping Delegate from _Cache_ or tries to receive it from _TSource_ or _TDest_ instance (if `IPropertiesMapper<TSource, TDest>` is implemented).
-6. **Queryable.Project().To()**
-<br/>
-`IQueryable<TDest> reult = queryable.Project().To<TDest>(p=>p.Using<TSelect>());`
-<br/>
- — Projects IQueryable of sources to IQueryable of destanations. Gets Projection expression from _Cache_ or receives it from _TSelect_ instance.  _TSelect_ should implement `ISelectExpression<TSource, TDest>`.
-<br/>
-`IQueryable<TDest> result = queryable.Project().To<TDest>();`
-<br/>
- — Projects IQueryable of sources to IQueryable of destanations. Gets Projection expression from _Cache_ or tries to receive it from _TDest_ instance (if `ISelectExpression<TSource, TDest>` is implemented).
+- NuGet: [nuget.org/packages/LinqExpressionsMapper](https://www.nuget.org/packages/LinqExpressionsMapper)
+  (92,926 downloads of the 3.x line as of December 2026)
+- Samples: [github.com/esolCrusador/LinqExpressionsMapper.Samples](https://github.com/esolCrusador/LinqExpressionsMapper.Samples)
+- License: Apache-2.0
+- Author: Boris Sotsky ([github.com/esolCrusador](https://github.com/esolCrusador), boris.sotsky@gmail.com)
 
+## Install
 
-## Expressions Extensions API
-**Example:**
+```bash
+dotnet add package LinqExpressionsMapper --version 4.1.2
+```
 
-    Expression<Func<Student, StudentWithCoursesModel>> select = student =>
-        new StudentWithCoursesModel
+Version 4.1.2 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
+**.NET 11** from a single package with **zero runtime dependencies** — it works
+with EF Core, EF 6 (on .NET Framework 4.6.2+), NHibernate, LINQ to Objects, or any
+other `IQueryable` provider. Coming from 3.5.1? See
+[docs/migration-3.5-to-4.1.md](docs/migration-3.5-to-4.1.md).
+
+## Quick start
+
+This is a complete, compilable console program (the same shape as
+[sample 01](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/01-simple-select)):
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using LinqExpressionsMapper;
+
+class Student
+{
+    public int Id { get; set; }
+    public string FirstMidName { get; set; } = "";
+    public string LastName { get; set; } = "";
+}
+
+class StudentModel
+{
+    public int StudentId { get; set; }
+    public string FullName { get; set; } = "";
+}
+
+// The projection is defined once, as a class implementing ISelectExpression.
+class StudentModelMapper : ISelectExpression<Student, StudentModel>
+{
+    public Expression<Func<Student, StudentModel>> GetSelectExpression() =>
+        student => new StudentModel
         {
-            MaxGade = student.Enrollments.Max(e => e.Grade),
-            Courses = Mapper.From<Course>().To<CourseBaseModel>().GetExpression()
-                .InvokeEnumerable(student.Enrollments.Select(er => er.Course)),
+            StudentId = student.Id,
+            FullName = student.FirstMidName + " " + student.LastName,
         };
-    select = select.ApplyExpressions();
+}
 
-    select = select.AddMemberInit(
-        s => s.Enrollments.Where(e => e.Grade <= Grade.C).Select(e => e.Course),
-        s => s.PositiveGradedCourses,
-        Mapper.From<Course>().To<CourseBaseModel>().GetExpression());
-
-    select = select.InheritInit(Mapper.From<Student>().To<StudentBaseModel>().GetExpression());
-
-**Result**
-
-    //select = student => new StudentWithCoursesModel
-    //{
-    //    StudentId = student.ID,
-    //    FullName = student.FirstMidName + " " + student.LastName,
-    //    MaxGade = student.Enrollments.Max(e => e.Grade),
-
-    //    Courses = student.Enrollments.Select(er => er.Course)
-    //        .Select(course => new CourseBaseModel
-    //        {
-    //            CourseId = course.CourseID,
-    //            CourseName = course.Title,
-    //            Credits = course.Credits
-    //        }),
-    //    PositiveGradedCourses = student.Enrollments.Where(e => e.Grade <= Grade.C)
-    //        .Select(e => e.Course)
-    //        .Select(course => new CourseBaseModel
-    //        {
-    //            CourseId = course.CourseID,
-    //            CourseName = course.Title,
-    //            Credits = course.Credits
-    //        })
-    //};
-
-1. **InheritInit**
-<br/>
-`select = select.InheritInit(baseInit);`
-<br/>
- — Combines two Projection expressions into one. Projection of child class is extended with Projection of entity (base entity) on base class. Projection of members initialized in `baseInit` expression and not not initialized in init expression will be copied. For example: `StudentId = student.ID` from `baseExpression`.
-2. **AddMemberInit**
-<br/>
-`    select = select.AddMemberInit(`
-<br/>
-`        s => s.Enrollments.Select(e => e.Course),/*sourceMember*/`
-<br/>
-`        s => s.PositiveGradedCourses,/*member*/`
-<br/>
-`        Mapper.From<Course>().To<CourseBaseModel>().GetExpression()/*memberInit*/);`
- — Adds Target _Single_(_Enumerable_) `member` initialization from _Single_(_Enumerable_) `sourceMember` using `memberInit` projection expression.
-3. **ApplyExpressions** expressions **Invoke**, **InvokeEnumerable**
-
-<br/>
-
-    select = student => new StudentWithCoursesModel
+class Program
+{
+    static void Main()
     {
-        Courses = student.Enrollments.Select(er => memberInit.Invoke(er.Course))
-    };
-    select = select.ApplyExpressions();
- — `expr.Invoke(param)`(`expr.InvokeEnumerable(enumerableParam)`) creates placeholder for `expr` invokation. It means that when `ApplyExpressions()` method is called all `Invoke`, `InvokeEnumerable` methods are replaced with `expr` body with `param` argument.
+        Mapper.Register(new StudentModelMapper());
 
- 
-# LinqExpressionsMapper
-**LinqExpressionsMapper** is LINQ extensions library for EntityFramework and other .NET LINQ ORMs.
-Here is sample project [LinqExpressionsMapper.Samples](https://github.com/esolCrusador/LinqExpressionsMapper.Samples)
-You can find more info in [wiki](https://github.com/esolCrusador/LinqExpressionsMapper/wiki).
-Project is available on [nuget.org](https://www.nuget.org/packages/LinqExpressionsMapper).
+        var students = new List<Student>
+        {
+            new() { Id = 1, FirstMidName = "Carson", LastName = "Alexander" },
+            new() { Id = 2, FirstMidName = "Meredith", LastName = "Alonso" },
+        };
+
+        // Project().To<T>() resolves the registered expression from the cache.
+        foreach (var student in students.AsQueryable().Project().To<StudentModel>())
+            Console.WriteLine($"{student.StudentId}: {student.FullName}");
+    }
+}
+```
+
+Output:
+
+```text
+1: Carson Alexander
+2: Meredith Alonso
+```
+
+## How caching works
+
+`Mapper` keeps a process-wide, thread-safe cache keyed by `(TSource, TDest)`.
+What gets cached depends on the contract you register:
+
+| Contract | Cached | Typical use |
+| --- | --- | --- |
+| `ISelectExpression<TSource, TDest>` | the built `Expression<Func<...>>` (factory invoked once) | stable projections |
+| `ISelectDynamicExpression<TSource, TDest>` | only the factory delegate; `GetSelectExpression()` runs on **every** resolution | projections that depend on changing external state (e.g. `DateTime.Now`) |
+| `ISelectExpression<TSource, TDest, TParam>` | per-parameter-value expressions | localized projections (`WithParam(Culture.DE)`) |
+| `IPropertiesMapper<TSource, TDest>` | the `MapProperties` delegate | in-memory object-to-object mapping |
+
+Re-registering a pair replaces the previous registration. If nothing is
+registered, `TDest` itself is instantiated as the select container when it
+implements `ISelectExpression<TSource, TDest>` (same for properties mapping:
+`TDest` — or `TSource` — implementing `IPropertiesMapper` is used). If no
+mapping exists for a pair, resolution throws `NotSupportedException`.
+
+## API tour
+
+### Registration
+
+```csharp
+Mapper.Register(new StudentModelMapper());          // one select expression
+Mapper.Register(new StudentPropertiesMapper());     // one properties mapper
+Mapper.RegisterAll(new AllMyMappers());             // IMultipleMappings: everything on the type
+```
+
+`RegisterAll` scans the object's interfaces (reflection interface map) and
+registers every `ISelectExpression` / `ISelectDynamicExpression` /
+`IPropertiesMapper` it implements. Passing an `IMultipleMappings` instance to
+plain `Register` does the same thing.
+
+### Projections (`IQueryable`)
+
+```csharp
+var query = context.Students
+    .Where(s => s.EnrollmentDate >= new DateTime(2012, 1, 1))
+    .Project().To<StudentModel>()                              // from cache / TDest itself
+    .Project().To<StudentModel>(p => p.Using<StudentModelMapper>()) // explicit container type
+    .ToList();
+```
+
+For parameterized projections:
+
+```csharp
+var localized = context.Courses
+    .Project().To<CourseModel>(c => c.WithParam(Culture.DE));
+```
+
+and the expression-level equivalent `Mapper.From<Course>().To<CourseModel>()
+.WithParam(Culture.DE).GetExpression()`.
+
+### In-memory mapping
+
+```csharp
+StudentModel model = Mapper.From(student).To<StudentModel>();          // implicit conversion
+var mapped = Mapper.From(student).To<StudentModel>().Map();            // same, explicit
+Mapper.From(student).To(existingModel).Map();                          // into an existing instance
+var models = students.Map().To<StudentModel>();                        // IEnumerable<T>
+var models2 = students.Map().To<StudentModel>(m => m.Using<StudentModelMapper>());
+```
+
+### Composing projection expressions
+
+Projections are plain `Expression<Func<TSource, TDest>>`, and the library ships
+rewriters to build bigger projections from smaller registered ones:
+
+- **`ApplyExpressions()`** — placeholder calls `expr.Invoke(arg)` and
+  `expr.InvokeEnumerable(enumerable)` inside a projection are replaced with the
+  body of `expr` (parameter-rebound) when you call `ApplyExpressions()`. This is
+  how nested projections are inlined into one provider-translatable tree.
+- **`InheritInit(baseExpression)`** — extend a child projection with the members
+  initialized by a base projection but not by the child.
+- **`AddMemberInit(sourceMember, member, memberInit)`** — initialize a target
+  member (single or collection) by projecting a source member with
+  `memberInit`. There's also a same-source overload (member-only) and
+  `ResolveMemberInit(...)` convenience overloads that pull the projection from
+  the `Mapper` cache (including culture-parameterized variants).
+- **`Continue(...)`, `Not()`, `EqualsExpression(...)`, `ConvertExpression(...)`,
+  `Combine(...)`, `Join(...)`, `Concat(...)`** — small expression-algebra
+  helpers used to assemble filters and projections programmatically.
+
+### Filters
+
+```csharp
+public class StudentFilter : IFilterExpression<Student>
+{
+    public IEnumerable<Expression<Func<Student, bool>>> GetFilterExpressions()
+    {
+        yield return student => student.LastName.Contains("a");
+        yield return student => student.Enrollments.Count >= 2;
+    }
+}
+
+var query = context.Students.Where(new StudentFilter().GetFilter()); // segments AND-ed together
+```
+
+`GetFilter()` combines the segments with `&&` (and returns `x => true` for an
+empty filter). `IAltFilterExpression` behaves identically for alternate filter
+shapes, and `Combine(Expression.OrElse)` can OR segments together explicitly.
+
+### Dynamic sorting by member path
+
+```csharp
+var ordered = context.Students
+    .Sort("LastName", ListSortDirection.Ascending)
+    .ThenSort("Enrollments.Count", ListSortDirection.Descending);
+```
+
+`Sort`/`ThenSort` build `OrderBy`/`ThenBy` calls from dotted member paths
+(reflection over properties). The `IEnumerable<KeyValuePair<string,
+ListSortDirection>>` overloads apply several keys in sequence.
+
+### Enum-to-string expressions
+
+`EnumExpressionExtensions.GetEnumToStringExpression<TEnum>(toString, ...)`
+builds a translatable `Expression<Func<TEnum, string>>` (a chain of conditions,
+no `Enum.ToString()` call in the tree) with overridable rendering for `null`
+(default: `null`), the zero value (default: the name of the zero member, or
+empty string when there is none) and the `[Flags]` delimiter (default `", "`).
+Flags are emitted in alphabetical order of their folded names.
+
+### Culture-parameterized projections
+
+`System.Globalization.Culture` (and `SpecificCulture`) enums ship with the
+library. A select container can implement
+`ISelectExpression<TSource, TDest, Culture>` and be resolved with
+`WithParam(Culture.DE)` — see
+[sample 10](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/10-culture-resolve).
+
+## Samples
+
+Every feature above has a runnable sample in
+[LinqExpressionsMapper.Samples](https://github.com/esolCrusador/LinqExpressionsMapper.Samples)
+(EF Core + in-memory SQLite, no database setup, `dotnet run` and done):
+
+| Sample | Teaches |
+| --- | --- |
+| [01-simple-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/01-simple-select) | hand-written select vs `Project().To<T>()` |
+| [02-select-using-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/02-select-using-mapper) | `Register` + `From().To().Using<TSelect>()` |
+| [03-dynamic-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/03-dynamic-select) | `ISelectDynamicExpression` (factory re-invoked) |
+| [04-properties-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/04-properties-mapper) | `Mapper.From(source).To<T>()`, enumerable `Map().To<T>()` |
+| [05-register-all](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/05-register-all) | `IMultipleMappings` + `Mapper.RegisterAll` |
+| [06-init-inheritance](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/06-init-inheritance) | `InheritInit` projection composition |
+| [07-member-init](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/07-member-init) | `AddMemberInit` over filtered collections |
+| [08-expressions-combination](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/08-expressions-combination) | `Invoke`/`InvokeEnumerable` + `ApplyExpressions()` |
+| [09-filter-and-sort](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/09-filter-and-sort) | `IFilterExpression`, dynamic `Sort`/`ThenSort` |
+| [10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/10-culture-resolve) | culture-parameterized select expressions |
+
+## Building and testing
+
+Requirements: a .NET SDK that can target all four TFMs (`global.json` pins
+10.0.100 with `rollForward: latestMajor`, so an installed .NET 11 SDK is used
+when present — needed for the `net11.0` asset).
+
+```bash
+git clone --recurse-submodules https://github.com/esolCrusador/LinqExpressionsMapper.git
+cd LinqExpressionsMapper
+dotnet build LinqExpressionsMapper.slnx
+dotnet test LinqExpressionsMapper.slnx            # xUnit + Shouldly, Fast tier, no Docker
+dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release
+```
+
+## Limitations
+
+- The library produces expression trees; **your provider must be able to
+  translate them**. Constructs like string concatenation, nested `Select`s and
+  the enum-to-string condition chains translate on EF Core/SQLite (covered by
+  tests and samples); exotic constructs may not translate on every provider.
+- `Invoke`/`InvokeEnumerable` are **placeholders**: a projection containing
+  them is not executable/translatable until `ApplyExpressions()` has resolved
+  them.
+- String-path sorting resolves members by reflection: a misspelled path fails
+  at query-construction time, and paths must be real member chains.
+- `Mapper` registrations are process-wide statics: registering the same
+  `(TSource, TDest)` pair twice replaces the first registration (by design).
+- The assembly is strong-named (as in 3.x); the `netstandard2.0` asset serves
+  .NET Framework 4.6.2+ consumers. The .NET Framework 4.0 asset was dropped in
+  4.x — see the migration doc.
+
+## What's new in 4.1.2
+
+- Multi-targeting: `netstandard2.0`, `net8.0`, `net10.0`, `net11.0` (was:
+  .NET Framework 4.0 Client only). No public API removals; strong name kept.
+- Real test suite (xUnit + Shouldly, EF Core SQLite translation tests) — the
+  3.x line shipped without automated tests.
+- Bug fixes found by the new tests: the `Sort`/`ThenSort`
+  `IEnumerable<KeyValuePair<...>>` overloads passed inverted ordering flags
+  (first key produced `ThenBy` instead of `OrderBy`), and the flags-enum
+  expression used `Substring(start, int.MaxValue)`, which throws for every
+  input.
+- Modern NuGet packaging: Apache-2.0 license expression, embedded README,
+  SourceLink + symbol package, repository metadata.
+
+## Author
+
+**Boris Sotsky** — [github.com/esolCrusador](https://github.com/esolCrusador) ·
+boris.sotsky@gmail.com
+
+## License
+
+Apache-2.0. See [License.txt](License.txt).
