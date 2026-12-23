@@ -1,0 +1,59 @@
+name: Publish to NuGet
+
+# Fires only on a version tag, e.g. `git tag v4.1.2 && git push origin v4.1.2`.
+# The tag version overrides the csproj <Version>.
+# Authentication uses NuGet Trusted Publishing (OIDC) — no API key is stored.
+# Required nuget.org trusted-publishing policy:
+#   owner: esolCrusador, repository: LinqExpressionsMapper,
+#   workflow: publish.yml, scope: "Push new packages and package versions",
+#   package glob: LinqExpressionsMapper
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup .NET 11 (for the net11.0 asset)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+          include-prerelease: true
+
+      - name: Resolve version from tag
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: NuGet login (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: esolCrusador
+
+      - name: Restore
+        run: dotnet restore LinqExpressionsMapper.slnx
+
+      - name: Test (Fast tier, no Docker)
+        run: dotnet test LinqExpressionsMapper.slnx -c Release --filter "Category=Fast"
+
+      - name: Pack ${{ env.VERSION }}
+        run: dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -p:Version="$VERSION" -o artifacts/pack
+
+      - name: Push to nuget.org
+        run: dotnet nuget push artifacts/pack/*.nupkg --api-key "${{ env.NUGET_AUTH_TOKEN }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_AUTH_TOKEN: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
