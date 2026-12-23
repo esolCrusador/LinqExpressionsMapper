@@ -225,7 +225,7 @@ library. A select container can implement
 
 Every feature above has a runnable sample in
 [LinqExpressionsMapper.Samples](https://github.com/esolCrusador/LinqExpressionsMapper.Samples)
-(EF Core + in-memory SQLite, no database setup, `dotnet run` and done):
+(EF Core + PostgreSQL via Testcontainers — Docker required, database seeded automatically, `dotnet run` and done; a `docker-compose.yaml` service is included for a long-lived database instead):
 
 | Sample | Teaches |
 | --- | --- |
