@@ -53,13 +53,29 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -o
   (continueSort=false) and flips to `ThenBy`; flags enums render members
   in **alphabetical order of folded names** and strip the leading
   delimiter with `Substring(startIndex)` — not `Substring(start, int.MaxValue)`.
-- **Versioning:** csproj `Version` is `4.1.2`; `publish.yml` (tag `v*`)
+- **JoinTo / Merge (4.2.1):** ported from the owner's maintained copy in
+  `D:\Public\Wisk\Libraries\Common\Wisk.Common` (`Extensions/JoinBuilder.cs`,
+  `Extensions/MergeExecutor.cs`, `FullOuterGroupJoin`/`ZipMerge`/`TryFirst`
+  from `Extensions/EnumerableExtensions.cs`). Lives in
+  `Extensions/JoinBuilder.cs`, `Extensions/MergeExecutor.cs`,
+  `Extensions/EnumerableJoinExtensions.cs`, all in the **`System.Linq`**
+  namespace (like `MapperLinqSelectExtension`) — no `using` beyond
+  `System.Linq` needed. Deliberately **not** ported: `AggregateExpressions`,
+  `Union` (we have `InheritInit`), `ByKeyComparer`, executable `Invoke`
+  (placeholder-only semantics stay), the dictionary-`ExpressionRebinder`
+  refactor. Merge callback semantics are pinned by `MergeExecutorTests`:
+  matched pairs fire Update+CreateOrUpdate+DeleteOrUpdate (all three,
+  gated by `IsChanged`); missing-list auto-creation only when the matching
+  Many-handler is set. `TryFirst` omits `[MaybeNullWhen]` — unavailable on
+  netstandard2.0.
+- **Versioning:** csproj `Version` is `4.2.1`; `publish.yml` (tag `v*`)
   overrides it from the tag. The owner explicitly avoided `.0` releases —
   don't propose `x.0.0`. **Never push a tag or publish without the owner's
-  explicit go-ahead.** Trusted Publishing policy on nuget.org (owner
-  `esolCrusador`, repo `LinqExpressionsMapper`, workflow `publish.yml`,
-  scope "Push new packages and package versions", glob `LinqExpressionsMapper`)
-  must be configured by the owner before the first tagged publish.
+  explicit go-ahead.** Trusted Publishing policy on nuget.org is configured
+  and Active (owner `esolCrusador`, repo `LinqExpressionsMapper`, workflow
+  `publish.yml`, scope "Push new packages and package versions", glob
+  `LinqExpressionsMapper`) — 4.1.2 published successfully through it on
+  2026-12-23.
 - The Samples repo consumes this repo as a **git submodule** and references
   the project directly. Land lib changes first (commit + push), then bump
   the pointer there — never the reverse.

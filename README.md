@@ -19,10 +19,10 @@ duplicating `Select` lambdas across controllers, services and tests.
 ## Install
 
 ```bash
-dotnet add package LinqExpressionsMapper --version 4.1.2
+dotnet add package LinqExpressionsMapper --version 4.2.1
 ```
 
-Version 4.1.2 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
+Version 4.2.1 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
 **.NET 11** from a single package with **zero runtime dependencies** — it works
 with EF Core, EF 6 (on .NET Framework 4.6.2+), NHibernate, LINQ to Objects, or any
 other `IQueryable` provider. Coming from 3.5.1? See
@@ -153,6 +153,55 @@ var models = students.Map().To<StudentModel>();                        // IEnume
 var models2 = students.Map().To<StudentModel>(m => m.Using<StudentModelMapper>());
 ```
 
+### Fluent joins and merges (`JoinTo` / `Merge`)
+
+For in-memory collections, `JoinTo` builds a keyed join between two
+sequences in one fluent chain — bind the keys once, then pick the flavor:
+
+```csharp
+using System.Linq; // JoinTo lives in the System.Linq namespace
+
+var lines = students.JoinTo(enrollments)
+    .LeftKey(s => s.Id)
+    .RightKey(e => e.StudentId)
+    .LeftGroupJoin((s, group) =>
+        $"{s.FirstMidName} {s.LastName}: [{string.Join(", ", group.Select(e => e.Course))}]");
+```
+
+Terminal operations: `Join` (inner), `LeftJoin` / `RightJoin` (outer; with a
+default value for unmatched rows and/or a `hasRight` flag telling you whether
+a match was found), `LeftGroupJoin` (one result per left element with its full
+right group — the honest shape for one-to-many data, where `Join` would
+multiply rows), and `FullOuterJoin` (matched, left-only and right-only keys).
+
+`Merge()` turns the same builder into a **collection-sync executor**: describe
+the desired state of a collection and what to do with each difference.
+
+```csharp
+existing.JoinTo(desired)
+    .LeftKey(e => e.CourseId)
+    .RightKey(d => d.CourseId)
+    .Merge()
+    .IsChanged((e, d) => e!.Grade != d!.Grade)   // gates the update family
+    .Update((e, d) => { calls.Add($"update: {e.CourseId}"); e.Grade = d.Grade; })
+    .Create(d => { calls.Add($"create: {d.CourseId}"); context.Enrollments.Add(new Enrollment { CourseID = d.CourseId }); })
+    .Delete(e => { calls.Add($"delete: {e.CourseId}"); context.Enrollments.Remove(e); })
+    .Execute();
+```
+
+Exact semantics (pinned by tests): a matched pair fires `Update` **and**
+`CreateOrUpdate` **and** `DeleteOrUpdate` — all three — unless `IsChanged` is
+set and returns false. Left-only elements fire `Delete` +
+`DeleteOrUpdate(left, default)`; right-only elements fire `Create` +
+`CreateOrUpdate(default, right)`. `CreateMany` / `DeleteMany` receive the full
+missing lists at the end, and `Execute(missingInRight, missingInLeft)` can
+collect them caller-side. For positional (index-keyed) sync there is
+`ZipMerge`. See
+[sample 11](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/11-join-to)
+(joins) and
+[sample 12](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/12-merge)
+(merge over tracked EF entities + `SaveChanges`).
+
 ### Composing projection expressions
 
 Projections are plain `Expression<Func<TSource, TDest>>`, and the library ships
@@ -239,6 +288,8 @@ Every feature above has a runnable sample in
 | [08-expressions-combination](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/08-expressions-combination) | `Invoke`/`InvokeEnumerable` + `ApplyExpressions()` |
 | [09-filter-and-sort](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/09-filter-and-sort) | `IFilterExpression`, dynamic `Sort`/`ThenSort` |
 | [10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/10-culture-resolve) | culture-parameterized select expressions |
+| [11-join-to](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/11-join-to) | fluent `JoinTo`: `Join` / `LeftJoin` / `LeftGroupJoin` / `FullOuterJoin` |
+| [12-merge](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/12-merge) | `Merge()` collection sync (`Create`/`Update`/`Delete`, `IsChanged`, `ZipMerge`) over tracked EF entities |
 
 ## Building and testing
 
@@ -271,7 +322,18 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release
   .NET Framework 4.6.2+ consumers. The .NET Framework 4.0 asset was dropped in
   4.x — see the migration doc.
 
-## What's new in 4.1.2
+## What's new
+
+### 4.2.1
+
+- New fluent in-memory join builder `JoinTo(...).LeftKey(...).RightKey(...)`
+  with `Join` / `LeftJoin` / `RightJoin` / `LeftGroupJoin` / `FullOuterJoin`
+  terminals, plus the `Merge()` collection-sync executor (`Create` /
+  `Update` / `Delete` / `CreateOrUpdate` / `DeleteOrUpdate`, `IsChanged`
+  gating, `CreateMany` / `DeleteMany`) and positional `ZipMerge` — ported
+  from the long-maintained Wisk.Common copy. New samples 11–12.
+
+### 4.1.2
 
 - Multi-targeting: `netstandard2.0`, `net8.0`, `net10.0`, `net11.0` (was:
   .NET Framework 4.0 Client only). No public API removals; strong name kept.
