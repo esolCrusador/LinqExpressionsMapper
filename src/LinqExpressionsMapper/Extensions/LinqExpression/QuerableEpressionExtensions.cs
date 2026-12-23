@@ -27,7 +27,8 @@ namespace System.Linq
         /// <returns>Ordered IQueryable</returns>
         public static IQueryable<TItem> Sort<TItem>(this IQueryable<TItem> queryable, IEnumerable<KeyValuePair<string, ListSortDirection>> sorts)
         {
-            return Sort(queryable, sorts, true);
+            // First key must start a new ordering (OrderBy), subsequent keys continue it (ThenBy).
+            return Sort(queryable, sorts, false);
         }
 
         /// <summary>
@@ -39,7 +40,8 @@ namespace System.Linq
         /// <returns>Ordered IQueryable</returns>
         public static IQueryable<TItem> ThenSort<TItem>(this IOrderedQueryable<TItem> queryable, IEnumerable<KeyValuePair<string, ListSortDirection>> sorts)
         {
-            return Sort(queryable, sorts, false);
+            // Every key continues the existing ordering (ThenBy).
+            return Sort(queryable, sorts, true);
         }
 
         /// <summary>
@@ -68,12 +70,12 @@ namespace System.Linq
             return Sort(queryable, sort, direction, true);
         }
 
-        private static IQueryable<TItem> Sort<TItem>(this IQueryable<TItem> queryable, IEnumerable<KeyValuePair<string, ListSortDirection>> sorts, bool replaceSort)
+        private static IQueryable<TItem> Sort<TItem>(this IQueryable<TItem> queryable, IEnumerable<KeyValuePair<string, ListSortDirection>> sorts, bool continueSort)
         {
             foreach (KeyValuePair<string, ListSortDirection> sort in sorts)
             {
-                queryable = queryable.Sort(sort.Key, sort.Value, replaceSort);
-                replaceSort = false;
+                queryable = queryable.Sort(sort.Key, sort.Value, continueSort);
+                continueSort = true;
             }
 
             return queryable;

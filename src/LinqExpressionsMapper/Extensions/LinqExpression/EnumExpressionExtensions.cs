@@ -92,7 +92,9 @@ namespace System.Linq.Expressions
             ParameterExpression parameter = Expression.Parameter(enumType, enumExactType.Name.ToLower());
             int delimiterLength = delimiter.Length;
 
-            Expression<Func<string, string>> subStringExpression = enumResult => enumResult.Substring(delimiterLength, int.MaxValue);
+            // Strip the leading delimiter. (Substring(start, int.MaxValue) throws
+            // ArgumentOutOfRangeException for every input shorter than int.MaxValue.)
+            Expression<Func<string, string>> subStringExpression = enumResult => enumResult.Substring(delimiterLength);
 
             // Ex: gender => ((gender & Gender.Male) == Gender.Male?", Male":"") + ((gender & Gender.Female) == Gender.Female?", Female":"") + ...; Result: ", Male, Female ..."
             Expression<Func<TEnum, string>> allMembersToString = allMembers.Select(kvp =>
