@@ -108,6 +108,11 @@ implements `ISelectExpression<TSource, TDest>` (same for properties mapping:
 `TDest` — or `TSource` — implementing `IPropertiesMapper` is used). If no
 mapping exists for a pair, resolution throws `NotSupportedException`.
 
+Working examples: [samples/03-dynamic-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/03-dynamic-select)
+(dynamic factory re-invoked on every resolution),
+[samples/10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/10-culture-resolve)
+(per-parameter-value caching).
+
 ## API tour
 
 ### Registration
@@ -122,6 +127,11 @@ Mapper.RegisterAll(new AllMyMappers());             // IMultipleMappings: everyt
 registers every `ISelectExpression` / `ISelectDynamicExpression` /
 `IPropertiesMapper` it implements. Passing an `IMultipleMappings` instance to
 plain `Register` does the same thing.
+
+**Working examples:** [samples/02-select-using-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/02-select-using-mapper)
+(`Register` + explicit `Using<T>()`),
+[samples/05-register-all](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/05-register-all)
+(`RegisterAll` / `IMultipleMappings`).
 
 ### Projections (`IQueryable`)
 
@@ -143,6 +153,13 @@ var localized = context.Courses
 and the expression-level equivalent `Mapper.From<Course>().To<CourseModel>()
 .WithParam(Culture.DE).GetExpression()`.
 
+**Working examples:** [samples/01-simple-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/01-simple-select)
+(hand-written `Select` vs `Project().To<T>()`),
+[samples/02-select-using-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/02-select-using-mapper)
+(expression-level `From().To()` and explicit `Using<TSelect>()`),
+[samples/10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/10-culture-resolve)
+(parameterized `WithParam(Culture.DE)`).
+
 ### In-memory mapping
 
 ```csharp
@@ -152,6 +169,10 @@ Mapper.From(student).To(existingModel).Map();                          // into a
 var models = students.Map().To<StudentModel>();                        // IEnumerable<T>
 var models2 = students.Map().To<StudentModel>(m => m.Using<StudentModelMapper>());
 ```
+
+**Working example:** [samples/04-properties-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/04-properties-mapper)
+— `Mapper.From(source).To<T>()`, `Map().To<T>()` over enumerables, and
+mapping into an existing instance, end to end.
 
 ### Fluent joins and merges (`JoinTo` / `Merge`)
 
@@ -196,11 +217,12 @@ set and returns false. Left-only elements fire `Delete` +
 `CreateOrUpdate(default, right)`. `CreateMany` / `DeleteMany` receive the full
 missing lists at the end, and `Execute(missingInRight, missingInLeft)` can
 collect them caller-side. For positional (index-keyed) sync there is
-`ZipMerge`. See
-[sample 11](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/11-join-to)
-(joins) and
-[sample 12](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/12-merge)
-(merge over tracked EF entities + `SaveChanges`).
+`ZipMerge`.
+
+**Working examples:** [samples/11-join-to](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/11-join-to)
+— every join flavor over PostgreSQL-loaded data;
+[samples/12-merge](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/12-merge)
+— merge over tracked EF entities + `SaveChanges`, plus positional `ZipMerge`.
 
 ### Composing projection expressions
 
@@ -222,6 +244,13 @@ rewriters to build bigger projections from smaller registered ones:
   `Combine(...)`, `Join(...)`, `Concat(...)`** — small expression-algebra
   helpers used to assemble filters and projections programmatically.
 
+**Working examples:** [samples/06-init-inheritance](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/06-init-inheritance)
+(`InheritInit`),
+[samples/07-member-init](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/07-member-init)
+(`AddMemberInit` over a filtered collection),
+[samples/08-expressions-combination](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/08-expressions-combination)
+(`Invoke`/`InvokeEnumerable` + `ApplyExpressions()`).
+
 ### Filters
 
 ```csharp
@@ -241,6 +270,9 @@ var query = context.Students.Where(new StudentFilter().GetFilter()); // segments
 empty filter). `IAltFilterExpression` behaves identically for alternate filter
 shapes, and `Combine(Expression.OrElse)` can OR segments together explicitly.
 
+**Working example:** [samples/09-filter-and-sort](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/09-filter-and-sort)
+— `IFilterExpression.GetFilter()` segments applied to a real query.
+
 ### Dynamic sorting by member path
 
 ```csharp
@@ -253,6 +285,9 @@ var ordered = context.Students
 (reflection over properties). The `IEnumerable<KeyValuePair<string,
 ListSortDirection>>` overloads apply several keys in sequence.
 
+**Working example:** [samples/09-filter-and-sort](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/09-filter-and-sort)
+— the same folder also demonstrates dynamic `Sort`/`ThenSort` by member path.
+
 ### Enum-to-string expressions
 
 `EnumExpressionExtensions.GetEnumToStringExpression<TEnum>(toString, ...)`
@@ -262,19 +297,26 @@ no `Enum.ToString()` call in the tree) with overridable rendering for `null`
 empty string when there is none) and the `[Flags]` delimiter (default `", "`).
 Flags are emitted in alphabetical order of their folded names.
 
+**Working example:** [samples/08-expressions-combination](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/08-expressions-combination)
+— enum-to-string (`GradeString`) inside a composed projection.
+
 ### Culture-parameterized projections
 
 `System.Globalization.Culture` (and `SpecificCulture`) enums ship with the
 library. A select container can implement
 `ISelectExpression<TSource, TDest, Culture>` and be resolved with
-`WithParam(Culture.DE)` — see
-[sample 10](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/10-culture-resolve).
+`WithParam(Culture.DE)`.
+
+**Working example:** [samples/10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/10-culture-resolve)
+— German titles with English fallback, resolved in SQL.
 
 ## Samples
 
 Every feature above has a runnable sample in
 [LinqExpressionsMapper.Samples](https://github.com/esolCrusador/LinqExpressionsMapper.Samples)
-(EF Core + PostgreSQL via Testcontainers — Docker required, database seeded automatically, `dotnet run` and done; a `docker-compose.yaml` service is included for a long-lived database instead):
+(EF Core + PostgreSQL via Testcontainers — Docker required, database seeded automatically, `dotnet run` and done; a `docker-compose.yaml` service is included for a long-lived database instead). Each link below goes
+straight to the sample's folder — open it to find that feature's working
+example (`Program.cs`) and its README:
 
 | Sample | Teaches |
 | --- | --- |
