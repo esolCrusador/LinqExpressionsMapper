@@ -31,7 +31,7 @@ other `IQueryable` provider. Coming from 3.5.1? See
 ## Quick start
 
 This is a complete, compilable console program (the same shape as
-[sample 01](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/01-simple-select)):
+[sample 01](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/01-simple-select)):
 
 ```csharp
 using System;
@@ -197,9 +197,9 @@ set and returns false. Left-only elements fire `Delete` +
 missing lists at the end, and `Execute(missingInRight, missingInLeft)` can
 collect them caller-side. For positional (index-keyed) sync there is
 `ZipMerge`. See
-[sample 11](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/11-join-to)
+[sample 11](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/11-join-to)
 (joins) and
-[sample 12](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/12-merge)
+[sample 12](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/12-merge)
 (merge over tracked EF entities + `SaveChanges`).
 
 ### Composing projection expressions
@@ -268,7 +268,7 @@ Flags are emitted in alphabetical order of their folded names.
 library. A select container can implement
 `ISelectExpression<TSource, TDest, Culture>` and be resolved with
 `WithParam(Culture.DE)` — see
-[sample 10](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/10-culture-resolve).
+[sample 10](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/10-culture-resolve).
 
 ## Samples
 
@@ -278,18 +278,18 @@ Every feature above has a runnable sample in
 
 | Sample | Teaches |
 | --- | --- |
-| [01-simple-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/01-simple-select) | hand-written select vs `Project().To<T>()` |
-| [02-select-using-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/02-select-using-mapper) | `Register` + `From().To().Using<TSelect>()` |
-| [03-dynamic-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/03-dynamic-select) | `ISelectDynamicExpression` (factory re-invoked) |
-| [04-properties-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/04-properties-mapper) | `Mapper.From(source).To<T>()`, enumerable `Map().To<T>()` |
-| [05-register-all](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/05-register-all) | `IMultipleMappings` + `Mapper.RegisterAll` |
-| [06-init-inheritance](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/06-init-inheritance) | `InheritInit` projection composition |
-| [07-member-init](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/07-member-init) | `AddMemberInit` over filtered collections |
-| [08-expressions-combination](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/08-expressions-combination) | `Invoke`/`InvokeEnumerable` + `ApplyExpressions()` |
-| [09-filter-and-sort](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/09-filter-and-sort) | `IFilterExpression`, dynamic `Sort`/`ThenSort` |
-| [10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/10-culture-resolve) | culture-parameterized select expressions |
-| [11-join-to](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/11-join-to) | fluent `JoinTo`: `Join` / `LeftJoin` / `LeftGroupJoin` / `FullOuterJoin` |
-| [12-merge](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/master/samples/12-merge) | `Merge()` collection sync (`Create`/`Update`/`Delete`, `IsChanged`, `ZipMerge`) over tracked EF entities |
+| [01-simple-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/01-simple-select) | hand-written select vs `Project().To<T>()` |
+| [02-select-using-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/02-select-using-mapper) | `Register` + `From().To().Using<TSelect>()` |
+| [03-dynamic-select](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/03-dynamic-select) | `ISelectDynamicExpression` (factory re-invoked) |
+| [04-properties-mapper](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/04-properties-mapper) | `Mapper.From(source).To<T>()`, enumerable `Map().To<T>()` |
+| [05-register-all](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/05-register-all) | `IMultipleMappings` + `Mapper.RegisterAll` |
+| [06-init-inheritance](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/06-init-inheritance) | `InheritInit` projection composition |
+| [07-member-init](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/07-member-init) | `AddMemberInit` over filtered collections |
+| [08-expressions-combination](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/08-expressions-combination) | `Invoke`/`InvokeEnumerable` + `ApplyExpressions()` |
+| [09-filter-and-sort](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/09-filter-and-sort) | `IFilterExpression`, dynamic `Sort`/`ThenSort` |
+| [10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/10-culture-resolve) | culture-parameterized select expressions |
+| [11-join-to](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/11-join-to) | fluent `JoinTo`: `Join` / `LeftJoin` / `LeftGroupJoin` / `FullOuterJoin` |
+| [12-merge](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/12-merge) | `Merge()` collection sync (`Create`/`Update`/`Delete`, `IsChanged`, `ZipMerge`) over tracked EF entities |
 
 ## Building and testing
 
