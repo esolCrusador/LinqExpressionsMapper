@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -38,4 +38,5 @@ jobs:
       - name: Pack check
         run: |
           dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release --no-restore -o artifacts/pack
+          dotnet pack src/LinqExpressionsMapper.Async/LinqExpressionsMapper.Async.csproj -c Release --no-restore -o artifacts/pack
           ls -la artifacts/pack

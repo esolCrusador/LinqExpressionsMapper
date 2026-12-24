@@ -68,8 +68,22 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -o
   gated by `IsChanged`); missing-list auto-creation only when the matching
   Many-handler is set. `TryFirst` omits `[MaybeNullWhen]` — unavailable on
   netstandard2.0.
-- **Versioning:** csproj `Version` is `4.2.1`; `publish.yml` (tag `v*`)
-  overrides it from the tag. The owner explicitly avoided `.0` releases —
+- **Async split (4.2.3):** `AsyncEnumerableExtensions`/`ParallelExecutor`
+  live in the separate **`LinqExpressionsMapper.Async`** package
+  (`src/LinqExpressionsMapper.Async`, tests in `.Async.Test`), NOT in core —
+  its netstandard2.0 asset is the only one carrying
+  `Microsoft.Bcl.AsyncInterfaces` + `System.Threading.Channels`; core is
+  dependency-free on all TFMs (verified in packed nuspecs). Versions are
+  **independent per package**: `publish.yml` is a manual `workflow_dispatch`
+  with a package dropdown (core / Async / Both) — bump `<Version>` only in
+  the csproj of the package that changed and select only it. Trusted
+  Publishing glob must be `LinqExpressionsMapper*`. On net10+
+  there is no clash with BCL `System.Linq.AsyncEnumerable`
+  (`SelectAsync`/parameterless `SelectMany` differ from BCL
+  `Select`/`SelectMany(selector)`).
+- **Versioning:** each csproj's `Version` is that package's own next release
+  (both currently `4.2.3` — Async's first); `publish.yml` packs the csproj
+  version unless its optional override input is given. The owner explicitly avoided `.0` releases —
   don't propose `x.0.0`. **Never push a tag or publish without the owner's
   explicit go-ahead.** Trusted Publishing policy on nuget.org is configured
   and Active (owner `esolCrusador`, repo `LinqExpressionsMapper`, workflow

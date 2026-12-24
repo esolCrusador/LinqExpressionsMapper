@@ -25,6 +25,20 @@ namespace System.Linq.Expressions
         }
 
         /// <summary>
+        /// Alias of <see cref="InheritInit{TSource, TResult, TBaseSource, TBaseResult}(System.Linq.Expressions.Expression{System.Func{TSource, TResult}}, System.Linq.Expressions.Expression{System.Func{TBaseSource, TBaseResult}})"/>:
+        /// combines two projection expressions into one; projection members initialized
+        /// in the base projection and not initialized in this projection will be copied.
+        /// The name follows the maintained Wisk.Common copy (Extensions/Linq/ExpressionUnionExtensions.cs),
+        /// whose call sites migrate to this method unchanged.
+        /// </summary>
+        public static Expression<Func<TSource, TResult>> Union<TSource, TResult, TBaseSource, TBaseResult>(this Expression<Func<TSource, TResult>> expression, Expression<Func<TBaseSource, TBaseResult>> baseExpression)
+            where TSource : TBaseSource
+            where TResult : TBaseResult
+        {
+            return expression.InheritInit(baseExpression);
+        }
+
+        /// <summary>
         /// Combines two Projection expressions into one in case when result Projection is build from two entity types. Target projection expression is extended with projection of entityMember to baseClass. Projection members initialized in baseInit expression but not initialized in init expression will be copied.
         /// </summary>
         /// <typeparam name="TSource">Source Entity type.</typeparam>

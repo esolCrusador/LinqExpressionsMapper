@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="src/LinqExpressionsMapper/LinqExpressionsMapper.csproj" />
+  <Project Path="src/LinqExpressionsMapper.Async/LinqExpressionsMapper.Async.csproj" />
   <Project Path="src/LinqExpressionsMapper.Test/LinqExpressionsMapper.Test.csproj" />
+  <Project Path="src/LinqExpressionsMapper.Async.Test/LinqExpressionsMapper.Async.Test.csproj" />
 </Solution>

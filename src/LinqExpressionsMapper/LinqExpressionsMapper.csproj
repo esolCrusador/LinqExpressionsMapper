@@ -15,7 +15,7 @@
 
     <!-- NuGet packaging metadata (v4.1.2+, 2026 renewal) -->
     <PackageId>LinqExpressionsMapper</PackageId>
-    <Version>4.2.2</Version>
+    <Version>4.2.3</Version>
     <Authors>Boris Sotsky (esolCrusador)</Authors>
     <Owners>esolCrusador</Owners>
     <Copyright>Copyright (c) Boris Sotsky</Copyright>
@@ -45,5 +45,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
   </ItemGroup>
+
+  <!-- No runtime dependencies on any TFM, by design. The async-stream
+       helpers live in the separate opt-in LinqExpressionsMapper.Async
+       package (its netstandard2.0 asset carries the BCL async deps). -->
 
 </Project>

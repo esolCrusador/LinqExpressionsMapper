@@ -1,17 +1,36 @@
 name: Publish to NuGet
 
-# Fires only on a version tag, e.g. `git tag v4.1.2 && git push origin v4.1.2`.
-# The tag version overrides the csproj <Version>.
+# Manual release: Actions tab -> "Publish to NuGet" -> Run workflow ->
+# pick the package in the dropdown (core, Async, or both).
+# Versions are independent per package: bump <Version> only in the csproj
+# of the package that actually changed; the other package is not selected
+# and not republished. Leave the version override empty to use csproj
+# versions (an override applies to every selected package).
 # Authentication uses NuGet Trusted Publishing (OIDC) — no API key is stored.
 # Required nuget.org trusted-publishing policy:
 #   owner: esolCrusador, repository: LinqExpressionsMapper,
 #   workflow: publish.yml, scope: "Push new packages and package versions",
-#   package glob: LinqExpressionsMapper
+#   package glob: LinqExpressionsMapper*
+# (the trailing * covers both LinqExpressionsMapper and
+# LinqExpressionsMapper.Async — widen the stored glob on nuget.org before
+# the first publish that includes the Async package, or its push is denied)
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        required: true
+        default: LinqExpressionsMapper
+        type: choice
+        options:
+          - LinqExpressionsMapper
+          - LinqExpressionsMapper.Async
+          - Both
+      version:
+        description: Optional version override (empty = csproj <Version>)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -34,9 +53,6 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Resolve version from tag
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-
       - name: NuGet login (Trusted Publishing)
         id: nuget-login
         uses: NuGet/login@v1
@@ -49,8 +65,29 @@ jobs:
       - name: Test (Fast tier, no Docker)
         run: dotnet test LinqExpressionsMapper.slnx -c Release --filter "Category=Fast"
 
-      - name: Pack ${{ env.VERSION }}
-        run: dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -p:Version="$VERSION" -o artifacts/pack
+      - name: Pack selected package(s)
+        env:
+          PACKAGE: ${{ inputs.package }}
+          VERSION_OVERRIDE: ${{ inputs.version }}
+        run: |
+          pack() {
+            local project="$1"
+            if [ -n "$VERSION_OVERRIDE" ]; then
+              dotnet pack "$project" -c Release -p:Version="$VERSION_OVERRIDE" -o artifacts/pack
+            else
+              dotnet pack "$project" -c Release -o artifacts/pack
+            fi
+          }
+
+          if [ "$PACKAGE" != "LinqExpressionsMapper.Async" ]; then
+            pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj
+          fi
+
+          if [ "$PACKAGE" != "LinqExpressionsMapper" ]; then
+            pack src/LinqExpressionsMapper.Async/LinqExpressionsMapper.Async.csproj
+          fi
+
+          ls -la artifacts/pack
 
       - name: Push to nuget.org
         run: dotnet nuget push artifacts/pack/*.nupkg --api-key "${{ env.NUGET_AUTH_TOKEN }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

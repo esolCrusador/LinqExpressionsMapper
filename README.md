@@ -19,14 +19,23 @@ duplicating `Select` lambdas across controllers, services and tests.
 ## Install
 
 ```bash
-dotnet add package LinqExpressionsMapper --version 4.2.2
+dotnet add package LinqExpressionsMapper --version 4.2.3
 ```
 
-Version 4.2.2 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
+Version 4.2.3 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
 **.NET 11** from a single package with **zero runtime dependencies** — it works
 with EF Core, EF 6 (on .NET Framework 4.6.2+), NHibernate, LINQ to Objects, or any
 other `IQueryable` provider. Coming from 3.5.1? See
 [docs/migration-3.5-to-4.1.md](docs/migration-3.5-to-4.1.md).
+
+Async-stream helpers (`Prefetch`, `Parallel`, `Batch`, `Tap`, …) ship as the
+separate opt-in package
+[LinqExpressionsMapper.Async](https://www.nuget.org/packages/LinqExpressionsMapper.Async),
+so this core package stays dependency-free on every framework:
+
+```bash
+dotnet add package LinqExpressionsMapper.Async --version 4.2.3
+```
 
 ## Quick start
 
@@ -224,6 +233,41 @@ collect them caller-side. For positional (index-keyed) sync there is
 [samples/12-merge](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/12-merge)
 — merge over tracked EF entities + `SaveChanges`, plus positional `ZipMerge`.
 
+### Async streams (`LinqExpressionsMapper.Async`)
+
+`IAsyncEnumerable<T>` helpers in the `System.Linq` namespace, shipped in the
+separate opt-in `LinqExpressionsMapper.Async` package (same version, same
+`System.Linq` using — no core-package dependency): `Batch`
+(chunk into arrays), `Prefetch` (bounded-channel lookahead that preserves
+order), `ConcatAll`, `SelectAsync`, `SelectMany`, `Tap`/`TapAsync`, and
+`Parallel` — a throttled parallel executor that streams non-null results
+as they complete:
+
+```csharp
+await foreach (var student in context.Students.AsAsyncEnumerable()
+    .Prefetch(16, cancellationToken)
+    .SelectAsync(s => EnrichAsync(s, cancellationToken)))
+{
+    // ...
+}
+
+await foreach (var enriched in students
+    .Parallel(new ParallelOptions { MaxDegreeOfParallelism = 4 })
+    .Execute(EnrichAsync))
+{
+    // null results are skipped; order is completion order
+}
+```
+
+**Working example:** [samples/15-async-enumerable](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/15-async-enumerable)
+— EF `AsAsyncEnumerable()` streamed through `Prefetch`/`SelectAsync` and a
+parallel enrich pass. (Only the Async package's netstandard2.0 asset
+depends on `Microsoft.Bcl.AsyncInterfaces` + `System.Threading.Channels`;
+its net8.0+ assets — and every asset of the core package — are
+dependency-free. On .NET 10+ the BCL's own `System.Linq.AsyncEnumerable`
+covers plain `Select`/`Where`; this package adds `Prefetch`, `Parallel`,
+`Tap`/`TapAsync` and `Batch`, and backports the rest to older frameworks.)
+
 ### Composing projection expressions
 
 Projections are plain `Expression<Func<TSource, TDest>>`, and the library ships
@@ -233,8 +277,9 @@ rewriters to build bigger projections from smaller registered ones:
   `expr.InvokeEnumerable(enumerable)` inside a projection are replaced with the
   body of `expr` (parameter-rebound) when you call `ApplyExpressions()`. This is
   how nested projections are inlined into one provider-translatable tree.
-- **`InheritInit(baseExpression)`** — extend a child projection with the members
-  initialized by a base projection but not by the child.
+- **`InheritInit(baseExpression)`** (alias **`Union(baseExpression)`**) — extend a
+  child projection with the members initialized by a base projection but not
+  by the child.
 - **`AddMemberInit(sourceMember, member, memberInit)`** — initialize a target
   member (single or collection) by projecting a source member with
   `memberInit`. There's also a same-source overload (member-only) and
@@ -358,6 +403,7 @@ example (`Program.cs`) and its README:
 | [12-merge](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/12-merge) | `Merge()` collection sync (`Create`/`Update`/`Delete`, `IsChanged`, `ZipMerge`) over tracked EF entities |
 | [13-bykey-comparer](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/13-bykey-comparer) | ordering by a derived key with `ByKeyComparer.For<T>().Key(...)` |
 | [14-aggregate-expressions](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/14-aggregate-expressions) | folding per-course predicates with `AggregateExpressions((a, b) => a \|\| b)` into one EF query |
+| [15-async-enumerable](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/15-async-enumerable) | streaming EF results with `Prefetch`/`SelectAsync` and parallel execution via `AsyncEnumerableExtensions` |
 
 ## Building and testing
 
@@ -371,6 +417,7 @@ cd LinqExpressionsMapper
 dotnet build LinqExpressionsMapper.slnx
 dotnet test LinqExpressionsMapper.slnx            # xUnit + Shouldly, Fast tier, no Docker
 dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release
+dotnet pack src/LinqExpressionsMapper.Async/LinqExpressionsMapper.Async.csproj -c Release
 ```
 
 ## Limitations
@@ -391,6 +438,18 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release
   4.x — see the migration doc.
 
 ## What's new
+
+### 4.2.3
+
+- `Union(baseExpression)` — alias of `InheritInit` for composed projections.
+- New companion package **`LinqExpressionsMapper.Async`** (first release
+  4.2.3; versioned independently from the core package thereafter):
+  `AsyncEnumerableExtensions` (+ `ParallelExecutor`) — async-stream helpers
+  ported from Wisk.Common: `Batch`, `Prefetch`, `ConcatAll`, `SelectAsync`,
+  `SelectMany`, `Tap`/`TapAsync`, and throttled parallel execution streaming
+  non-null results. New sample 15. The core package is unchanged and stays
+  dependency-free on every TFM; only the Async package's netstandard2.0
+  asset carries `Microsoft.Bcl.AsyncInterfaces` + `System.Threading.Channels`.
 
 ### 4.2.2
 

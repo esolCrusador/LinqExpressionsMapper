@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0;net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>LinqExpressionsMapper.Async</RootNamespace>
+    <AssemblyName>LinqExpressionsMapper.Async</AssemblyName>
+
+    <!-- Same strong name as the core package (esolCrusador.snk lives in the
+         core project folder); both packages ship from the same tag/version. -->
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\LinqExpressionsMapper\esolCrusador.snk</AssemblyOriginatorKeyFile>
+    <DelaySign>false</DelaySign>
+
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- NuGet packaging metadata. Version is independent of the core
+         LinqExpressionsMapper package: publish.yml's dropdown selects which
+         package(s) to publish; bump this <Version> only when this package
+         changes. (First release happens to share the core's 4.2.3.) -->
+    <PackageId>LinqExpressionsMapper.Async</PackageId>
+    <Version>4.2.3</Version>
+    <Authors>Boris Sotsky (esolCrusador)</Authors>
+    <Owners>esolCrusador</Owners>
+    <Copyright>Copyright (c) Boris Sotsky</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/esolCrusador/LinqExpressionsMapper</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>linq;async;streams;iasyncenumerable;prefetch;parallel;csharp</PackageTags>
+    <Description>Async-stream helpers for IAsyncEnumerable in the System.Linq namespace: Prefetch (bounded-channel lookahead preserving order), throttled Parallel execution streaming results, Batch, ConcatAll, SelectAsync, flattening SelectMany, and Tap/TapAsync side-effect taps. Companion to LinqExpressionsMapper; opt-in so the core package stays dependency-free on every framework.</Description>
+
+    <!-- SourceLink + symbols -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- System.IO.Hashing (transitive, build-only via SourceLink tasks) warns it is
+         untested on net8.0; the tasks run on the build SDK, not inside the package. -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
+  </ItemGroup>
+
+  <!-- IAsyncEnumerable<T> + channels are inbox on net8.0+ but not on
+       netstandard2.0. Only this opt-in package's ns2.0 asset carries the two
+       BCL dependencies; the core LinqExpressionsMapper package stays
+       dependency-free on every TFM. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
+    <PackageReference Include="System.Threading.Channels" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>
