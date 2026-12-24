@@ -19,10 +19,10 @@ duplicating `Select` lambdas across controllers, services and tests.
 ## Install
 
 ```bash
-dotnet add package LinqExpressionsMapper --version 4.2.1
+dotnet add package LinqExpressionsMapper --version 4.2.2
 ```
 
-Version 4.2.1 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
+Version 4.2.2 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
 **.NET 11** from a single package with **zero runtime dependencies** — it works
 with EF Core, EF 6 (on .NET Framework 4.6.2+), NHibernate, LINQ to Objects, or any
 other `IQueryable` provider. Coming from 3.5.1? See
@@ -244,12 +244,20 @@ rewriters to build bigger projections from smaller registered ones:
   `Combine(...)`, `Join(...)`, `Concat(...)`** — small expression-algebra
   helpers used to assemble filters and projections programmatically.
 
+- **`AggregateExpressions(resultSelector)`** — fold a list of
+  `Expression<Func<TSource, TResult>>` into one by repeatedly applying a
+  combining selector `Expression<Func<TResult, TResult, TResult>>`
+  (left-associative). The classic use is OR-ing (or AND-ing) filter
+  predicates built in a loop into a single predicate.
+
 **Working examples:** [samples/06-init-inheritance](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/06-init-inheritance)
 (`InheritInit`),
 [samples/07-member-init](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/07-member-init)
 (`AddMemberInit` over a filtered collection),
 [samples/08-expressions-combination](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/08-expressions-combination)
-(`Invoke`/`InvokeEnumerable` + `ApplyExpressions()`).
+(`Invoke`/`InvokeEnumerable` + `ApplyExpressions()`),
+[samples/14-aggregate-expressions](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/14-aggregate-expressions)
+(folding per-course predicates into one EF-translated filter).
 
 ### Filters
 
@@ -287,6 +295,22 @@ ListSortDirection>>` overloads apply several keys in sequence.
 
 **Working example:** [samples/09-filter-and-sort](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/09-filter-and-sort)
 — the same folder also demonstrates dynamic `Sort`/`ThenSort` by member path.
+
+### Ordering by a derived key (`ByKeyComparer`)
+
+`ByKeyComparer.For<T>().Key(selector)` builds a `Comparer<T>` that compares
+models by a derived key using the key's default comparer — handy inside
+reusable components that accept an `IComparer<T>`:
+
+```csharp
+var ordered = students.OrderBy(s => s, ByKeyComparer.For<Student>().Key(s => s.LastName));
+students.Sort(ByKeyComparer.For<Student>().Key(s => s.Score));
+```
+
+Comparing a null model on either side throws `ArgumentException`.
+
+**Working example:** [samples/13-bykey-comparer](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/13-bykey-comparer)
+— ordering students by last name and by score with the same builder shape.
 
 ### Enum-to-string expressions
 
@@ -332,6 +356,8 @@ example (`Program.cs`) and its README:
 | [10-culture-resolve](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/10-culture-resolve) | culture-parameterized select expressions |
 | [11-join-to](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/11-join-to) | fluent `JoinTo`: `Join` / `LeftJoin` / `LeftGroupJoin` / `FullOuterJoin` |
 | [12-merge](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/12-merge) | `Merge()` collection sync (`Create`/`Update`/`Delete`, `IsChanged`, `ZipMerge`) over tracked EF entities |
+| [13-bykey-comparer](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/13-bykey-comparer) | ordering by a derived key with `ByKeyComparer.For<T>().Key(...)` |
+| [14-aggregate-expressions](https://github.com/esolCrusador/LinqExpressionsMapper.Samples/tree/main/samples/14-aggregate-expressions) | folding per-course predicates with `AggregateExpressions((a, b) => a \|\| b)` into one EF query |
 
 ## Building and testing
 
@@ -365,6 +391,15 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release
   4.x — see the migration doc.
 
 ## What's new
+
+### 4.2.2
+
+- `AggregateExpressions(resultSelector)` — fold a list of expressions into
+  one via a combining selector (left-associative), e.g. OR-ing filter
+  predicates built in a loop. Ported from the maintained Wisk.Common copy.
+- `ByKeyComparer.For<T>().Key(selector)` — a `Comparer<T>` that compares
+  models by a derived key, for components that accept an `IComparer<T>`.
+  New samples 13–14.
 
 ### 4.2.1
 
