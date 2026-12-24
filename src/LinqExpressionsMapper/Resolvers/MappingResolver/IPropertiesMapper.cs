@@ -1,4 +1,4 @@
-﻿namespace System
+﻿namespace LinqExpressionsMapper
 {
     public interface IPropertiesMapper<in TSource, in TDest>
     {

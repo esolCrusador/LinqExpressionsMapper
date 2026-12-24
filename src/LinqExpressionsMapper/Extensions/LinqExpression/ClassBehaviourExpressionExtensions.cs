@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 using LinqExpressionsMapper.Extensions.LinqExpression.Rebinders;
 
-namespace System.Linq.Expressions
+namespace LinqExpressionsMapper
 {
     public static class ClassBehaviourExpressionExtensions
     {

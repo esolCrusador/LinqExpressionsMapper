@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace System.Linq
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Fluent multi-way join builder over in-memory sequences. Entry point is

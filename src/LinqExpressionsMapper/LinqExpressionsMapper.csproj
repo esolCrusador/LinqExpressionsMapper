@@ -15,7 +15,7 @@
 
     <!-- NuGet packaging metadata (v4.1.2+, 2026 renewal) -->
     <PackageId>LinqExpressionsMapper</PackageId>
-    <Version>4.2.3</Version>
+    <Version>4.2.4</Version>
     <Authors>Boris Sotsky (esolCrusador)</Authors>
     <Owners>esolCrusador</Owners>
     <Copyright>Copyright (c) Boris Sotsky</Copyright>

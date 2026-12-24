@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace System.Linq
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Compares models by a derived key using the key's default comparer —

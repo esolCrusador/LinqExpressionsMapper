@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 
-namespace System.Linq.Expressions
+namespace LinqExpressionsMapper
 {
     public interface IFilterExpression<TEntity>
     {

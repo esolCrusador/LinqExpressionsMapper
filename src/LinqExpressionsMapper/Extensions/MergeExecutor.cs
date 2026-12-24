@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace System.Linq
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Key-based collection sync executor, obtained from

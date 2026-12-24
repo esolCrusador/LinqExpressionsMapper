@@ -4,7 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using LinqExpressionsMapper.Models;
 
-namespace System.Linq.Expressions
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Select Projection expression method container. If you use Mapper for resolving of such expressions, then mappers caches them and returns cached version after first call.
@@ -294,7 +294,7 @@ namespace LinqExpressionsMapper.Resolvers.SelectsResolver
     }
 }
 
-namespace System.Linq.Expressions
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Select Projection expression method container. If you use Mapper for resolving of such expressions, then mappers caches them and returns cached version after first call.
@@ -597,7 +597,7 @@ namespace LinqExpressionsMapper.Resolvers.SelectsResolver
     }
 }
 
-namespace System.Linq.Expressions
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Select Projection expression method container. If you use Mapper for resolving of such expressions, then mappers caches them and returns cached version after first call.

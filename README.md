@@ -19,10 +19,10 @@ duplicating `Select` lambdas across controllers, services and tests.
 ## Install
 
 ```bash
-dotnet add package LinqExpressionsMapper --version 4.2.3
+dotnet add package LinqExpressionsMapper --version 4.2.4
 ```
 
-Version 4.2.3 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
+Version 4.2.4 targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and
 **.NET 11** from a single package with **zero runtime dependencies** — it works
 with EF Core, EF 6 (on .NET Framework 4.6.2+), NHibernate, LINQ to Objects, or any
 other `IQueryable` provider. Coming from 3.5.1? See
@@ -34,7 +34,7 @@ separate opt-in package
 so this core package stays dependency-free on every framework:
 
 ```bash
-dotnet add package LinqExpressionsMapper.Async --version 4.2.3
+dotnet add package LinqExpressionsMapper.Async --version 4.2.4
 ```
 
 ## Quick start
@@ -189,7 +189,8 @@ For in-memory collections, `JoinTo` builds a keyed join between two
 sequences in one fluent chain — bind the keys once, then pick the flavor:
 
 ```csharp
-using System.Linq; // JoinTo lives in the System.Linq namespace
+using System.Linq;
+using LinqExpressionsMapper; // JoinTo lives in the LinqExpressionsMapper namespace
 
 var lines = students.JoinTo(enrollments)
     .LeftKey(s => s.Id)
@@ -235,9 +236,8 @@ collect them caller-side. For positional (index-keyed) sync there is
 
 ### Async streams (`LinqExpressionsMapper.Async`)
 
-`IAsyncEnumerable<T>` helpers in the `System.Linq` namespace, shipped in the
-separate opt-in `LinqExpressionsMapper.Async` package (same version, same
-`System.Linq` using — no core-package dependency): `Batch`
+`IAsyncEnumerable<T>` helpers in the `LinqExpressionsMapper.Async` namespace, shipped in the
+separate opt-in `LinqExpressionsMapper.Async` package (add `using LinqExpressionsMapper.Async;` — no core-package dependency): `Batch`
 (chunk into arrays), `Prefetch` (bounded-channel lookahead that preserves
 order), `ConcatAll`, `SelectAsync`, `SelectMany`, `Tap`/`TapAsync`, and
 `Parallel` — a throttled parallel executor that streams non-null results
@@ -438,6 +438,14 @@ dotnet pack src/LinqExpressionsMapper.Async/LinqExpressionsMapper.Async.csproj -
   4.x — see the migration doc.
 
 ## What's new
+
+### 4.2.4
+
+- **Namespaces scoped to the project names** (breaking for source consumers):
+  extension types moved from `System.Linq` / `System.Linq.Expressions`
+  into `LinqExpressionsMapper`, and the async helpers into
+  `LinqExpressionsMapper.Async` — add the corresponding `using`.
+  (4.2.3 had no adopters yet, so this lands in the same major line.)
 
 ### 4.2.3
 

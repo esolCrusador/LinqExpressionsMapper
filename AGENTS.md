@@ -58,9 +58,9 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -o
   `Extensions/MergeExecutor.cs`, `FullOuterGroupJoin`/`ZipMerge`/`TryFirst`
   from `Extensions/EnumerableExtensions.cs`). Lives in
   `Extensions/JoinBuilder.cs`, `Extensions/MergeExecutor.cs`,
-  `Extensions/EnumerableJoinExtensions.cs`, all in the **`System.Linq`**
-  namespace (like `MapperLinqSelectExtension`) — no `using` beyond
-  `System.Linq` needed. Deliberately **not** ported: `AggregateExpressions`,
+  `Extensions/EnumerableJoinExtensions.cs`, all in the **`LinqExpressionsMapper`**
+  namespace (since 4.2.4, previously `System.Linq`) — consumers add
+  `using LinqExpressionsMapper;`. Deliberately **not** ported: `AggregateExpressions`,
   `Union` (we have `InheritInit`), `ByKeyComparer`, executable `Invoke`
   (placeholder-only semantics stay), the dictionary-`ExpressionRebinder`
   refactor. Merge callback semantics are pinned by `MergeExecutorTests`:
@@ -77,12 +77,14 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -o
   **independent per package**: `publish.yml` is a manual `workflow_dispatch`
   with a package dropdown (core / Async / Both) — bump `<Version>` only in
   the csproj of the package that changed and select only it. Trusted
-  Publishing glob must be `LinqExpressionsMapper*`. On net10+
+  Publishing glob must be `LinqExpressionsMapper*`. Types live in the
+  **`LinqExpressionsMapper.Async`** namespace (since 4.2.4; 4.2.3 had
+  `System.Linq`, moved before anyone consumed it). On net10+
   there is no clash with BCL `System.Linq.AsyncEnumerable`
   (`SelectAsync`/parameterless `SelectMany` differ from BCL
   `Select`/`SelectMany(selector)`).
 - **Versioning:** each csproj's `Version` is that package's own next release
-  (both currently `4.2.3` — Async's first); `publish.yml` packs the csproj
+  (both currently `4.2.4`); `publish.yml` packs the csproj
   version unless its optional override input is given. The owner explicitly avoided `.0` releases —
   don't propose `x.0.0`. **Never push a tag or publish without the owner's
   explicit go-ahead.** Trusted Publishing policy on nuget.org is configured

@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
 
-namespace System.Linq
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Extensions of IQueryable

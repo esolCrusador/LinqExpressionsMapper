@@ -1,6 +1,8 @@
-﻿using LinqExpressionsMapper.Extensions.LinqExpression.Visitors;
+﻿using System;
+using System.Linq.Expressions;
+using LinqExpressionsMapper.Extensions.LinqExpression.Visitors;
 
-namespace System.Linq.Expressions
+namespace LinqExpressionsMapper
 {
     public static class ContinuationsExpressionExtensions
     {

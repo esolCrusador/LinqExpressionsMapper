@@ -6,7 +6,7 @@
 //     Manual changes to this file will be overwritten if the code is regenerated.
 // </auto-generated>
 //------------------------------------------------------------------------------
-namespace System.Globalization
+namespace LinqExpressionsMapper
 {
 	public enum Culture
 	{

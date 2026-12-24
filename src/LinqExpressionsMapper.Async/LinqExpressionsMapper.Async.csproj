@@ -16,9 +16,10 @@
     <!-- NuGet packaging metadata. Version is independent of the core
          LinqExpressionsMapper package: publish.yml's dropdown selects which
          package(s) to publish; bump this <Version> only when this package
-         changes. (First release happens to share the core's 4.2.3.) -->
+         changes. (4.2.4: types scoped to the LinqExpressionsMapper.Async
+         namespace instead of System.Linq.) -->
     <PackageId>LinqExpressionsMapper.Async</PackageId>
-    <Version>4.2.3</Version>
+    <Version>4.2.4</Version>
     <Authors>Boris Sotsky (esolCrusador)</Authors>
     <Owners>esolCrusador</Owners>
     <Copyright>Copyright (c) Boris Sotsky</Copyright>

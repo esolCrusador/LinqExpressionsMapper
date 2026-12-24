@@ -1,7 +1,7 @@
 # LinqExpressionsMapper.Async
 
-**Async-stream helpers for `IAsyncEnumerable<T>`**, in the `System.Linq`
-namespace — the companion package to
+**Async-stream helpers for `IAsyncEnumerable<T>`**, in the
+`LinqExpressionsMapper.Async` namespace — the companion package to
 [LinqExpressionsMapper](https://www.nuget.org/packages/LinqExpressionsMapper).
 It is opt-in on purpose: the core package stays dependency-free on every
 framework, and only consumers who stream async sequences pull this one in.
@@ -12,11 +12,11 @@ framework, and only consumers who stream async sequences pull this one in.
 ## Install
 
 ```bash
-dotnet add package LinqExpressionsMapper.Async --version 4.2.3
+dotnet add package LinqExpressionsMapper.Async --version 4.2.4
 ```
 
 Targets **.NET Standard 2.0**, **.NET 8**, **.NET 10** and **.NET 11**.
-No extra `using` needed beyond `System.Linq` — the extensions live there.
+Add `using LinqExpressionsMapper.Async;` — the extensions live there.
 
 ## What's in it
 

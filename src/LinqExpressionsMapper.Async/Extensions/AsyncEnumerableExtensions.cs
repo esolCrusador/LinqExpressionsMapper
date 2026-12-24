@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 
-namespace System.Linq
+namespace LinqExpressionsMapper.Async
 {
     /// <summary>
     /// Async-sequence helpers: batching, prefetching through a bounded channel,

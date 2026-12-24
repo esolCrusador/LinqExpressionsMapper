@@ -26,7 +26,7 @@ public class MergeExecutorTests
         public int RoleId { get; init; }
     }
 
-    private static System.Linq.MergeExecutor<Role, Role, int> MergeRoles(List<Role> existing, List<Role> desired)
+    private static LinqExpressionsMapper.MergeExecutor<Role, Role, int> MergeRoles(List<Role> existing, List<Role> desired)
     {
         return existing.JoinTo(desired).LeftKey(r => r.Id).RightKey(r => r.Id).Merge();
     }

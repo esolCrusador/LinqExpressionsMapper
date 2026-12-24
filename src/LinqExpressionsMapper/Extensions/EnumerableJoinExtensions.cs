@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace System.Linq
+namespace LinqExpressionsMapper
 {
     /// <summary>
     /// Join-family helpers backing <see cref="JoinBuilder{TLeft, TRight}"/> and

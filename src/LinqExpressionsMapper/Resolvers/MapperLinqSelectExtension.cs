@@ -1,8 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using LinqExpressionsMapper;
 using LinqExpressionsMapper.Resolvers.MappingBuilders;
 
-namespace System.Linq
+namespace LinqExpressionsMapper
 {
     public static class MapperLinqSelectExtension
     {
