@@ -100,8 +100,10 @@ dotnet pack src/LinqExpressionsMapper/LinqExpressionsMapper.csproj -c Release -o
 
 ## Conventions
 
-- xUnit + Shouldly tests, all Fast tier (in-memory LINQ; one EF Core SQLite
-  class proves provider translation). No Docker in this repo.
+- xUnit + Shouldly tests, Fast/Slow tiers (Fast = in-memory LINQ incl. the
+  EF Core provider-translation proof on SQLite; Slow = same bodies on
+  PostgreSQL via Testcontainers, `EfCoreProviderTests`). CI runs Fast only;
+  Slow needs Docker and is opt-in (`--filter "Category=Slow"`).
 - Docs: root `README.md` is the package README (embedded via
   `PackageReadmeFile`) — keep snippets compiling; `docs/migration-*.md`
   for major-version consumer notes.
