@@ -18,3 +18,9 @@ coverage*.xml
 # OS
 Thumbs.db
 Desktop.ini
+
+# NCrunch
+.NCrunch_*/
+*.crunchsolution.cache
+*.ncrunchsolution
+nCrunchTemp_*.csproj
